@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="按股票名称或代码搜索，查看历史走势与成交量。">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>股票走势工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/stocks.css?v=3">
+  <script src="/static/stocks-reveal.js?v=5" defer></script>
+  <script src="/static/stocks.js?v=reveal-5" defer></script>
+</head>
+<body>
+  <a href="#workspace" class="skip">跳到股票工作台</a>
+  <header class="bar">
+    <div class="wrap masthead">
+      <a href="/" class="brand"><span aria-hidden="true">↗</span><div><strong>股票走势工作台</strong><small>行情复盘与收益揭晓视频制作</small></div></a>
+      <span class="back">A 股 · 港股 · 美股 · 本地运行</span>
+    </div>
+  </header>
+  <main id="workspace" class="wrap workspace" data-enter>
+    <aside class="sidebar">
+      <form id="search">
+        <label for="query">搜索股票</label>
+        <div class="search-row"><input id="query" value="贵州茅台" placeholder="输入股票名称或代码" maxlength="80" required autocomplete="off"><button class="primary">搜索</button></div>
+        <div class="examples" aria-label="搜索示例">
+          <button type="button" data-query="贵州茅台">贵州茅台</button><button type="button" data-query="腾讯控股">腾讯控股</button><button type="button" data-query="AAPL">AAPL</button>
+        </div>
+        <p id="search-status" role="status">支持 A 股、港股、美股。</p>
+        <div id="matches" aria-label="搜索结果"></div>
+      </form>
+      <div class="settings">
+        <h2>行情设置</h2>
+        <div class="dates"><label>起始日期<input id="start" type="date" disabled></label><label>结束日期<input id="end" type="date" disabled></label></div>
+        <div class="dates"><label>价格口径<select id="adjusted" disabled><option value="false">不复权</option><option value="true">前复权</option></select></label><label>图表类型<select id="mode"><option value="line">收盘价走势</option><option value="candles">蜡烛图</option></select></label></div>
+      </div>
+      <div class="settings story-settings">
+        <h2>揭晓参数</h2>
+        <label>开场标题<input id="story-title" maxlength="60" placeholder="留空按股票和起始年份生成"></label>
+        <label>横轴时间跨度<select id="story-window">
+          <option value="auto">自动滚动（约 27% 区间）</option>
+          <option value="1m">约 1 个月</option>
+          <option value="3m">约 3 个月</option>
+          <option value="6m">约 半年</option>
+          <option value="12m">约 1 年</option>
+          <option value="24m">约 2 年</option>
+          <option value="36m">约 3 年</option>
+          <option value="60m">约 5 年</option>
+          <option value="120m">约 10 年</option>
+          <option value="all">显示整个所选区间</option>
+          <option value="custom">自定义交易日数</option>
+        </select></label>
+        <div class="window-slider-box">
+          <div class="window-slider-head"><span>横轴窗口滑块</span><output id="story-window-summary">—</output></div>
+          <input id="story-window-slider" type="range" min="0" max="1000" value="0" step="1" aria-label="横轴时间跨度滑块" disabled>
+        </div>
+        <label id="story-window-field" hidden>自定义交易日数<input id="story-window-days" type="number" min="2" step="1" max="30000" value="250"></label>
+        <div class="dates">
+          <label>买入股数<input id="shares" type="number" min="1" max="1000000000" value="1" step="1"></label>
+          <label>视频时长<select id="duration"><option value="15">15 秒</option><option value="30">30 秒</option><option value="45">45 秒</option><option value="60" selected>60 秒</option></select></label>
+        </div>
+      </div>
+      <div class="settings">
+        <h2>导出成片</h2>
+        <label class="video-label" for="ratio">成片比例</label>
+        <div class="export-row"><select id="ratio"><option selected>9:16</option><option>16:9</option><option>1:1</option></select><button id="video" class="primary" disabled>导出 MP4</button></div>
+        <div class="export-row secondary-export"><button id="csv" disabled>下载 CSV</button><button id="png" disabled>保存 PNG</button></div>
+        <div id="export-progress" class="export-progress" hidden><span id="export-progress-fill"></span></div>
+        <p id="export-status" role="status"></p>
+        <a id="download" hidden download>下载 MP4 ↗</a>
+      </div>
+    </aside>
+    <section class="stage" aria-labelledby="name">
+      <div class="quote">
+        <div class="quote-main">
+          <div class="quote-tags"><span id="symbol" class="symbol">历史行情</span><span id="basis-badge" class="basis-badge" hidden></span></div>
+          <div class="quote-title-row"><h1 id="name">搜索股票</h1><div class="metrics"><strong id="price">—</strong><span id="currency"></span><span id="change"></span></div></div>
+        </div>
+        <div class="as-of"><span id="as-of">—</span><small>收盘价日期</small></div>
+      </div>
+      <div class="stage-controls">
+        <div class="view-tabs" role="tablist" aria-label="预览模式"><button id="market-view" aria-pressed="true">历史行情</button><button id="reveal-view" aria-pressed="false">揭晓预览</button></div>
+        <div class="toolbar-right">
+          <span id="plot-label" class="plot-label">收盘价 / 成交量</span>
+          <div id="ranges" class="ranges" aria-label="时间范围"><button data-months="1" disabled>1 月</button><button data-months="3" disabled>3 月</button><button data-months="12" disabled>1 年</button><button data-months="60" disabled>5 年</button><button data-months="all" disabled>全部</button></div>
+          <div id="story-meta" class="story-meta" hidden><span id="video-spec" class="video-spec">9:16 · 1080×1920</span><output id="story-time">00:00 / 60 秒</output></div>
+        </div>
+      </div>
+      <div id="stage-viewport" class="stage-viewport">
+        <div class="plot" id="plot">
+          <canvas id="chart" aria-label="历史行情与成交量图"></canvas>
+          <div id="empty">正在读取历史行情…</div>
+        </div>
+      </div>
+      <div class="inspection" id="inspection">移动鼠标或拖动播放进度查看具体交易日</div>
+      <div class="player"><button id="play" aria-label="播放走势" disabled>▶</button><label for="progress">进度</label><input id="progress" type="range" min="0" max="0" value="0" disabled><label for="speed">速度</label><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+      <div class="source"><span id="coverage"></span><a id="source-link" href="https://gu.qq.com/" target="_blank" rel="noreferrer">行情来源 · 腾讯财经 ↗</a><span id="coverage-note"></span></div>
+    </section>
+  </main>
+</body>
+</html>
